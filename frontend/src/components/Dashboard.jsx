@@ -115,6 +115,19 @@ function Dashboard() {
     }
   };
 
+  const handleInterfaceChange = async (interfaceName) => {
+    setSwitchingInterface(true);
+    setError(null);
+    try {
+      await switchCaptureInterface(interfaceName);
+      await fetchAll();
+    } catch {
+      setError("Could not switch the capture network.");
+    } finally {
+      setSwitchingInterface(false);
+    }
+  };
+
   const captureStatus = stats.capture;
   const captureHealthy = captureStatus?.running && !captureStatus.error;
   const captureLabel = captureHealthy
@@ -131,9 +144,25 @@ function Dashboard() {
         <div className="capture-status">
           <span className={`status-dot ${captureHealthy ? "on" : "learning"}`} />
           <span>{captureLabel}</span>
-          {captureStatus?.interface && (
-            <span className="capture-interface">{captureStatus.interface}</span>
-          )}
+          <select
+            className="network-select"
+            aria-label="Capture network"
+            value={
+              captureStatus?.interface &&
+              captureStatus.interface !== "default interface"
+                ? captureStatus.interface
+                : ""
+            }
+            onChange={(e) => handleInterfaceChange(e.target.value)}
+            disabled={switchingInterface}
+          >
+            <option value="">Default interface</option>
+            {interfaces.map((interfaceName) => (
+              <option key={interfaceName} value={interfaceName}>
+                {interfaceName}
+              </option>
+            ))}
+          </select>
         </div>
         <button type="button" onClick={handleReset} disabled={resetting}>
           {resetting ? "Resetting..." : "Reset Session"}
