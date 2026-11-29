@@ -4,9 +4,11 @@ import {
   API_BASE_URL,
   acknowledgeAlert,
   getAlerts,
+  getInterfaces,
   getPackets,
   getStats,
   resetSession,
+  switchCaptureInterface,
 } from "../services/api";
 
 import AlertsPanel from "./AlertsPanel";
@@ -38,6 +40,14 @@ function Dashboard() {
   const [paused, setPaused] = useState(false);
   const [error, setError] = useState(null);
   const [resetting, setResetting] = useState(false);
+  const [interfaces, setInterfaces] = useState([]);
+  const [switchingInterface, setSwitchingInterface] = useState(false);
+
+  useEffect(() => {
+    getInterfaces()
+      .then((data) => setInterfaces(data.interfaces || []))
+      .catch(() => setInterfaces([]));
+  }, []);
 
   const fetchAll = useCallback(async () => {
     try {

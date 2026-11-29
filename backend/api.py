@@ -4,10 +4,20 @@ from threading import Thread
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from anomaly import detector
-from packetCapture import get_capture_status, reset_capture_status, start_capture
+from packetCapture import (
+    get_capture_status,
+    get_interfaces,
+    reset_capture_status,
+    start_capture,
+)
 from stats import get_recent_packets, get_stats, reset_stats
+
+
+class CaptureRequest(BaseModel):
+    interface: str | None = None
 
 
 @asynccontextmanager
@@ -53,6 +63,27 @@ def home():
 @app.get("/stats")
 def stats():
     return {**get_stats(), "capture": get_capture_status()}
+
+
+@app.get("/interfaces")
+def interfaces():
+    return {"interfaces": get_interfaces()}
+
+
+@app.post("/capture")
+def capture(request: CaptureRequest):
+    interface = request.interface.strip() if request.interface else None
+    reset_stats()
+    detector.reset()
+    Thread(
+        target=start_capture,
+        kwargs={"interface": interface},
+        daemon=True,
+    ).start()
+    return {
+        "message": "Capture network switched",
+        "interface": interface or "default interface",
+    }
 
 
 @app.get("/packets")

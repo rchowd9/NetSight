@@ -1,4 +1,4 @@
-from scapy.all import sniff
+from scapy.all import AsyncSniffer, get_if_list
 
 from anomaly import detector
 from packetParser import parse_packet
@@ -10,6 +10,15 @@ _capture_status = {
     "error": None,
     "started_at": None,
 }
+_sniffer = None
+
+
+def get_interfaces():
+    try:
+        interfaces = [name for name in get_if_list() if name]
+    except Exception:
+        interfaces = []
+    return interfaces
 
 
 def get_capture_status():
@@ -25,6 +34,17 @@ def reset_capture_status(interface=None):
     )
 
 
+def stop_capture():
+    global _sniffer
+    if _sniffer is not None:
+        try:
+            _sniffer.stop()
+        except Exception:
+            pass
+        _sniffer = None
+    _capture_status.update(running=False, error=None)
+
+
 def process_packet(packet):
     try:
         parsed = parse_packet(packet)
@@ -37,9 +57,12 @@ def process_packet(packet):
 
 
 def start_capture(interface=None, bpf_filter=None):
+    global _sniffer
+
     import time
 
     selected_interface = interface or "default interface"
+    stop_capture()
     _capture_status.update(
         interface=selected_interface,
         running=True,
@@ -48,12 +71,13 @@ def start_capture(interface=None, bpf_filter=None):
     )
     print(f"NetSight AI capturing on {selected_interface}...")
     try:
-        sniff(
+        _sniffer = AsyncSniffer(
             iface=interface,
             filter=bpf_filter,
             prn=process_packet,
             store=False,
         )
+        _sniffer.start()
     except PermissionError:
         _capture_status.update(running=False, error="Permission denied")
         print(

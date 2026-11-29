@@ -13,6 +13,12 @@ const API = axios.create({
 
 export const getStats = () => API.get("/stats").then((r) => r.data);
 
+export const getInterfaces = () =>
+  API.get("/interfaces").then((r) => r.data);
+
+export const switchCaptureInterface = (interfaceName) =>
+  API.post("/capture", { interface: interfaceName || null }).then((r) => r.data);
+
 export const getPackets = (limit = 100, protocol, search) =>
   API.get("/packets", {
     params: {
