@@ -60,6 +60,11 @@ def home():
     return {"message": "NetSight AI Network Traffic Analyzer"}
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 @app.get("/stats")
 def stats():
     return {**get_stats(), "capture": get_capture_status()}
