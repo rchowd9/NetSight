@@ -69,6 +69,25 @@ Optional environment variables:
 - `NETSIGHT_FILTER`: a BPF filter, e.g. `tcp or udp port 53`
 - `NETSIGHT_CORS_ORIGINS`: comma-separated allowed frontend origins (defaults to the local Vite URLs)
 
+### Nginx reverse proxy and load balancing
+
+`nginx/netsight.conf` provides an Nginx reverse proxy with round-robin upstream
+routing and passive failure handling. It forwards requests to the local API at
+`127.0.0.1:8000`; `/health` is available for external liveness checks. To add
+another upstream, uncomment the example server in the config and set it to the
+address of the additional API instance.
+
+**Keep only one API upstream enabled with the current backend.** Each API process
+starts its own packet capture and stores statistics, packets, and anomaly state in
+memory. Round-robin across multiple processes would therefore produce inconsistent
+dashboard data and duplicate capture work. The config's second upstream is
+intentionally disabled until the backend is changed to use shared state and a
+single capture worker. See [docs/system-design.md](docs/system-design.md) for the
+target scalable architecture and its prerequisites.
+
+For production, terminate HTTPS at Nginx or an upstream gateway and set the
+frontend's `VITE_API_URL` to the proxy's public origin.
+
 ### Frontend
 ```bash
 cd frontend
@@ -97,6 +116,7 @@ reachable over HTTPS in production.
 
 | Endpoint | Description |
 |---|---|
+| `GET /health` | Process liveness check |
 | `GET /stats` | Totals, packets/sec, protocol breakdown, top talkers, 60s timeline |
 | `GET /interfaces` | Available network interfaces available for capture |
 | `POST /capture` | Switch capture to the requested network interface |
