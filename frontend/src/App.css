@@ -545,3 +545,79 @@
   background: #33415588;
   color: var(--text);
 }
+
+@media (max-width: 700px) {
+  .app {
+    padding: 14px 12px 32px;
+  }
+
+  .app-header {
+    min-height: 64px;
+  }
+
+  .header-status {
+    display: none;
+  }
+
+  .session-toolbar {
+    align-items: stretch;
+  }
+
+  .capture-status {
+    flex-wrap: wrap;
+  }
+
+  .network-select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-card {
+    min-height: 108px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .table-controls,
+  .panel-header,
+  .controls {
+    align-items: stretch;
+  }
+
+  .table-controls {
+    flex-wrap: wrap;
+  }
+
+  .packet-search {
+    width: 100%;
+  }
+
+  .traffic-table {
+    min-width: 760px;
+  }
+}
+
+@media (max-width: 440px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .session-toolbar {
+    flex-direction: column;
+  }
+
+  .session-toolbar > button {
+    width: 100%;
+  }
+}
