@@ -31,7 +31,11 @@ function ProtocolChart({ data }) {
           ))}
         </Pie>
         <Tooltip
-          contentStyle={{ background: "#0f172a", border: "1px solid #1e293b" }}
+          contentStyle={{
+            background: "#111827",
+            border: "1px solid rgba(148, 163, 184, 0.16)",
+            borderRadius: "8px",
+          }}
           itemStyle={{ color: "#e2e8f0" }}
         />
         <Legend />
